@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#022c22"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#ca8a04"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#eab308" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#064e3b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  
+  <!-- Subtle Islamic 8-point Star Watermark -->
+  <circle cx="256" cy="256" r="210" fill="url(#glow)"/>
+  <circle cx="256" cy="256" r="200" fill="none" stroke="url(#goldGrad)" stroke-width="3" stroke-dasharray="6 6" opacity="0.6"/>
+  <circle cx="256" cy="256" r="185" fill="none" stroke="url(#goldGrad)" stroke-width="1.5" opacity="0.4"/>
+
+  <!-- Quran Stand / Rihal & Holy Book Symbol -->
+  <g transform="translate(106, 116)" fill="url(#goldGrad)">
+    <!-- Quran book pages open -->
+    <path d="M150 70 C100 30, 30 45, 10 55 C8 56, 6 58, 6 62 L6 195 C6 198, 9 201, 13 200 C35 190, 95 180, 145 205 L150 207 L155 205 C205 180, 265 190, 287 200 C291 201, 294 198, 294 195 L294 62 C294 58, 292 56, 290 55 C270 45, 200 30, 150 70 Z" fill="url(#goldGrad)" opacity="0.95"/>
+    
+    <!-- Quran inner spine lines -->
+    <path d="M150 70 L150 207" stroke="#064e3b" stroke-width="4" stroke-linecap="round"/>
+    
+    <!-- Quran book stand (Rihal) wooden crossed base -->
+    <path d="M40 215 L150 290 L260 215 L280 235 L150 325 L20 235 Z" fill="url(#goldGrad)" opacity="0.85"/>
+    <path d="M150 290 L90 350 L70 340 L130 280 Z" fill="url(#goldGrad)" opacity="0.7"/>
+    <path d="M150 290 L210 350 L230 340 L170 280 Z" fill="url(#goldGrad)" opacity="0.7"/>
+
+    <!-- Crescent Moon atop the Quran -->
+    <path d="M150 8 A28 28 0 1 0 168 56 A22 22 0 1 1 150 8 Z" fill="url(#goldGrad)"/>
+    <!-- Small star -->
+    <polygon points="172,25 174,30 179,30 175,33 177,38 172,35 168,38 170,33 166,30 171,30" fill="url(#goldGrad)"/>
+  </g>
+</svg>
