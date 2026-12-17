@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import type { FC } from 'react';
 import { useApp } from '../../context/AppContext';
 
 const SENT_REMINDER_KEY = 'app_daily_reminder_last_sent';
@@ -10,7 +11,7 @@ const SENT_REMINDER_KEY = 'app_daily_reminder_last_sent';
  * closed without a Web Push server. This scheduler runs while the app is open
  * and catches up once the user opens it after the configured time.
  */
-export const DailyReminderScheduler: React.FC = () => {
+export const DailyReminderScheduler: FC = () => {
   const { settings } = useApp();
 
   useEffect(() => {
