@@ -27,6 +27,15 @@ export const SettingsPage: React.FC = () => {
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState(0);
   const [downloadFailures, setDownloadFailures] = useState<number[]>([]);
+  const [reciterSearch, setReciterSearch] = useState('');
+
+  const filteredReciters = RECITERS_LIST.filter((reciter) =>
+    `${reciter.name} ${reciter.englishName} ${reciter.bitrate} ${reciter.style || ''}`
+      .toLocaleLowerCase()
+      .includes(reciterSearch.trim().toLocaleLowerCase()),
+  );
+  const selectedReciter =
+    RECITERS_LIST.find((reciter) => reciter.id === settings.reciterId) || RECITERS_LIST[0];
 
   const requestNotificationPermission = async () => {
     if (typeof Notification === 'undefined') {
@@ -217,25 +226,69 @@ export const SettingsPage: React.FC = () => {
           <span>إعدادات التلاوات والقراء</span>
         </h2>
 
-        {/* Default Reciter */}
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-stone-900 dark:text-stone-100 block">
-            القارئ الافتراضي للتلاوة
-          </label>
+        {/* Clear and searchable reciter picker */}
+        <div className="space-y-3">
+          <div>
+            <label htmlFor="reciter-search" className="text-sm font-bold text-stone-900 dark:text-stone-100 block">
+              اختر القارئ الذي تريد الاستماع إليه
+            </label>
+            <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
+              ابحث بالاسم العربي أو الإنجليزي. القائمة تضم {toArabicNumerals(RECITERS_LIST.length)} خياراً، وتظهر جودة التسجيل ونمط التلاوة.
+            </p>
+          </div>
+
+          <input
+            id="reciter-search"
+            type="search"
+            value={reciterSearch}
+            onChange={(event) => setReciterSearch(event.target.value)}
+            placeholder="اكتب اسم القارئ للبحث..."
+            aria-label="البحث عن اسم قارئ"
+            className="w-full px-4 py-3 text-sm rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+
           <select
-            value={settings.reciterId}
-            onChange={(e) => {
-              updateSettings({ reciterId: e.target.value });
-              setReciter(e.target.value);
+            value={selectedReciter.id}
+            onChange={(event) => {
+              updateSettings({ reciterId: event.target.value });
+              setReciter(event.target.value);
             }}
-            className="w-full px-4 py-2.5 text-sm rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            aria-label="اختيار القارئ"
+            className="w-full px-4 py-3 text-sm rounded-xl bg-white dark:bg-stone-950 border border-emerald-300 dark:border-emerald-800 text-stone-900 dark:text-stone-100 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
           >
-            {RECITERS_LIST.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name} ({r.englishName})
+            {filteredReciters.map((reciter) => (
+              <option key={reciter.id} value={reciter.id}>
+                {reciter.name} — {reciter.bitrate}{reciter.style ? ` — ${reciter.style}` : ''}
               </option>
             ))}
           </select>
+
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900 px-4 py-3">
+            <div className="min-w-0">
+              <span className="block text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">
+                القارئ المحدد حالياً
+              </span>
+              <span className="block text-sm font-bold text-emerald-900 dark:text-emerald-200 truncate">
+                {selectedReciter.name}
+              </span>
+              <span className="block text-[11px] text-emerald-700/80 dark:text-emerald-400/80" dir="ltr">
+                {selectedReciter.englishName} · {selectedReciter.bitrate}
+              </span>
+            </div>
+            <span className="shrink-0 rounded-lg bg-white/80 dark:bg-stone-900 px-2.5 py-1.5 text-[11px] text-emerald-800 dark:text-emerald-300 font-bold">
+              {selectedReciter.style || 'مرتل'}
+            </span>
+          </div>
+
+          {filteredReciters.length === 0 && (
+            <p className="text-xs text-amber-700 dark:text-amber-400">
+              لا يوجد قارئ بهذا الاسم. جرّب كتابة جزء من الاسم.
+            </p>
+          )}
+
+          <p className="text-[11px] text-stone-400 leading-relaxed">
+            سيتم حفظ اختيارك تلقائياً، وسيُستخدم في التلاوة التالية. عند تغيير القارئ أثناء التشغيل، يعاد تشغيل الآية الحالية بصوت القارئ الجديد.
+          </p>
         </div>
       </div>
 
