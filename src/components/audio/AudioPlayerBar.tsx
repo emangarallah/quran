@@ -100,7 +100,73 @@ export const AudioPlayerBar: React.FC = () => {
         />
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-2 sm:py-3">
+      <div className="max-w-7xl mx-auto px-3 py-2 sm:px-4 sm:py-3">
+        {/* Mobile-first reciter control */}
+        <div className="sm:hidden relative mb-2">
+          <button
+            onClick={() => setShowReciterList(!showReciterList)}
+            className="w-full min-h-12 px-3 py-2.5 rounded-2xl border-2 border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 flex items-center gap-3 text-right shadow-sm active:scale-[0.99] transition-all"
+            aria-label="تغيير القارئ"
+            aria-expanded={showReciterList}
+          >
+            <span className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+              <User className="w-5 h-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold">القارئ الحالي · اضغط للتغيير</span>
+              <span className="block text-sm font-extrabold truncate">{reciterMeta.name}</span>
+            </span>
+            <span className="shrink-0 rounded-xl bg-emerald-600 text-white px-3 py-2 text-xs font-bold">تغيير القارئ</span>
+            <ChevronUp className={`w-4 h-4 shrink-0 transition-transform ${showReciterList ? 'rotate-180' : ''}`} />
+          </button>
+
+          {showReciterList && (
+            <div className="fixed bottom-[8.5rem] left-3 right-3 max-h-[62vh] bg-white dark:bg-stone-900 border border-emerald-200 dark:border-emerald-800 rounded-2xl shadow-2xl p-3 z-[60] flex flex-col">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-stone-100 dark:border-stone-800">
+                <div>
+                  <div className="font-extrabold text-base text-stone-900 dark:text-stone-100">اختر القارئ</div>
+                  <p className="text-xs text-stone-500 mt-0.5">القارئ الحالي: {reciterMeta.name}</p>
+                </div>
+                <button onClick={() => setShowReciterList(false)} className="p-2 rounded-full bg-stone-100 dark:bg-stone-800" aria-label="إغلاق قائمة القراء">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <input
+                type="search"
+                value={reciterSearch}
+                onChange={(event) => setReciterSearch(event.target.value)}
+                placeholder="ابحث باسم القارئ أو الجودة..."
+                aria-label="البحث عن قارئ"
+                className="w-full mt-3 px-3 py-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-stone-800 dark:text-stone-100 outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+              <div className="mt-2 min-h-0 overflow-y-auto space-y-1">
+                {filteredReciters.length === 0 ? (
+                  <p className="py-5 text-center text-sm text-stone-500">لا توجد نتائج مطابقة.</p>
+                ) : filteredReciters.map((r) => (
+                  <button
+                    key={r.id}
+                    onClick={() => {
+                      setReciter(r.id);
+                      setShowReciterList(false);
+                      setReciterSearch('');
+                    }}
+                    className={`w-full min-h-12 py-2.5 px-3 rounded-xl text-right transition-colors ${
+                      currentReciter === r.id
+                        ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 font-extrabold ring-1 ring-emerald-500/40'
+                        : 'text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800'
+                    }`}
+                  >
+                    <span className="block text-sm font-semibold">{r.name}</span>
+                    <span className="block mt-0.5 text-[11px] opacity-70" dir="ltr">
+                      {r.englishName} · {r.bitrate}{r.style ? ` · ${r.style}` : ''}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* Error message banner if any */}
         {error && (
           <div className="text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 px-3 py-1 rounded-md mb-2 text-center">
@@ -253,7 +319,7 @@ export const AudioPlayerBar: React.FC = () => {
             </div>
 
             {/* Reciter Selector */}
-            <div className="relative">
+            <div className="relative hidden sm:block">
               <button
                 onClick={() => setShowReciterList(!showReciterList)}
                 className="px-2.5 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-300 bg-emerald-50/70 dark:bg-emerald-950/30 hover:bg-emerald-100 dark:hover:bg-emerald-950/60 transition-colors text-xs font-bold flex items-center gap-1.5"
