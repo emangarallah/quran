@@ -62,7 +62,7 @@ export const HomePage: React.FC = () => {
             </div>
 
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight font-calligraphy text-white">
-              نور الهدى للمصحف الشريف
+              نور الإيمان للمصحف الشريف
             </h1>
 
             <p className="text-xs sm:text-sm text-emerald-100 max-w-xl leading-relaxed">
