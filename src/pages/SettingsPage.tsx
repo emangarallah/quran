@@ -12,31 +12,66 @@ import {
   CheckCircle,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useAudio } from '../context/AudioContext';
 import { RECITERS_LIST } from '../data/reciters';
+import { downloadAllQuranPages } from '../services/quranService';
 import { PWAInstallButton } from '../components/common/PWAInstallButton';
 import { toArabicNumerals } from '../data/quranMeta';
 
 export const SettingsPage: React.FC = () => {
   const { theme, toggleTheme, settings, updateSettings, clearAllData } = useApp();
+  const { setReciter } = useAudio();
   const [notificationPermission, setNotificationPermission] = useState<string>(() => {
-    return typeof Notification !== 'undefined' ? Notification.permission : 'default';
+    return typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
   });
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState(0);
+  const [downloadFailures, setDownloadFailures] = useState<number[]>([]);
+  const [reciterSearch, setReciterSearch] = useState('');
+
+  const filteredReciters = RECITERS_LIST.filter((reciter) =>
+    `${reciter.name} ${reciter.englishName} ${reciter.bitrate} ${reciter.style || ''}`
+      .toLocaleLowerCase()
+      .includes(reciterSearch.trim().toLocaleLowerCase()),
+  );
+  const selectedReciter =
+    RECITERS_LIST.find((reciter) => reciter.id === settings.reciterId) || RECITERS_LIST[0];
 
   const requestNotificationPermission = async () => {
-    if (typeof Notification !== 'undefined') {
-      try {
-        const perm = await Notification.requestPermission();
-        setNotificationPermission(perm);
-        if (perm === 'granted') {
-          updateSettings({ dailyReminderEnabled: true });
-          new Notification('تطبيق نور الهدى', {
-            body: 'تم تفعيل التذكيرات اليومية بنجاح!',
-            icon: '/icon.svg',
-          });
-        }
-      } catch (err) {
-        console.warn('Notification permission error:', err);
-      }
+    if (typeof Notification === 'undefined') {
+      setNotificationPermission('unsupported');
+      updateSettings({ dailyReminderEnabled: false });
+      return;
+    }
+
+    try {
+      const perm = await Notification.requestPermission();
+      setNotificationPermission(perm);
+      updateSettings({ dailyReminderEnabled: perm === 'granted' });
+    } catch (err) {
+      console.warn('Notification permission error:', err);
+      updateSettings({ dailyReminderEnabled: false });
+    }
+  };
+
+  const handleDownloadOfflineQuran = async () => {
+    if (isDownloading) return;
+
+    setIsDownloading(true);
+    setDownloadProgress(0);
+    setDownloadFailures([]);
+
+    try {
+      const failures = await downloadAllQuranPages((completed) => {
+        setDownloadProgress(completed);
+      });
+      setDownloadFailures(failures);
+    } catch (error) {
+      console.error('Offline Quran download failed:', error);
+      setDownloadProgress(604);
+      setDownloadFailures(Array.from({ length: 604 }, (_, index) => index + 1));
+    } finally {
+      setIsDownloading(false);
     }
   };
 
@@ -67,10 +102,52 @@ export const SettingsPage: React.FC = () => {
             تثبيت التطبيق على جهازك (PWA)
           </h3>
           <p className="text-xs text-stone-600 dark:text-stone-400 mt-0.5">
-            ثبّت التطبيق للوصول السريع بدون شريط المتصفح وتصفح القرآن الكريم دون إنترنت
+            ثبّت التطبيق للوصول السريع. الصفحات التي تم تحميلها مسبقاً يمكن أن تبقى متاحة دون اتصال.
           </p>
         </div>
         <PWAInstallButton />
+      </div>
+
+      {/* Download Quran text pages for reliable offline reading */}
+      <div className="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-3">
+        <div>
+          <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100">
+            تنزيل المصحف للقراءة دون إنترنت
+          </h3>
+          <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
+            تنزيل صفحات النص القرآني الـ604 وحفظها على هذا الجهاز. يحتاج التنزيل الأول إلى اتصال بالإنترنت ومساحة تخزين كافية.
+          </p>
+        </div>
+        <button
+          onClick={handleDownloadOfflineQuran}
+          disabled={isDownloading}
+          className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold transition-colors"
+        >
+          {isDownloading ? `جاري التنزيل: ${toArabicNumerals(downloadProgress)} / ٦٠٤` : 'تنزيل صفحات المصحف كاملة'}
+        </button>
+        {(isDownloading || downloadProgress > 0) && (
+          <div className="space-y-1">
+            <div className="h-2 rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden">
+              <div
+                className="h-full bg-emerald-600 transition-all"
+                style={{ width: `${(downloadProgress / 604) * 100}%` }}
+              />
+            </div>
+            <p className="text-xs text-stone-500">
+              {toArabicNumerals(downloadProgress)} من ٦٠٤ صفحة
+            </p>
+          </div>
+        )}
+        {!isDownloading && downloadProgress === 604 && (
+          <p className={`text-xs ${downloadFailures.length ? 'text-amber-600' : 'text-emerald-700 dark:text-emerald-400'}`}>
+            {downloadFailures.length === 0
+              ? 'اكتمل تنزيل صفحات النص القرآني بنجاح على هذا الجهاز.'
+              : `اكتمل التنزيل مع تعذر تحميل ${toArabicNumerals(downloadFailures.length)} صفحة. تحقق من الاتصال وأعد المحاولة.`}
+          </p>
+        )}
+        <p className="text-[11px] text-stone-400">
+          هذا التنزيل يشمل نص المصحف فقط؛ التفسير والصوت لا يُنزّلان كاملاً تلقائياً.
+        </p>
       </div>
 
       {/* Section 1: Appearance & Display */}
@@ -149,22 +226,77 @@ export const SettingsPage: React.FC = () => {
           <span>إعدادات التلاوات والقراء</span>
         </h2>
 
-        {/* Default Reciter */}
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-stone-900 dark:text-stone-100 block">
-            القارئ الافتراضي للتلاوة
-          </label>
+        {/* Clear and searchable reciter picker */}
+        <div className="space-y-3">
+          <div>
+            <label htmlFor="reciter-search" className="text-sm font-bold text-stone-900 dark:text-stone-100 block">
+              اختر القارئ الذي تريد الاستماع إليه
+            </label>
+            <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
+              ابحث بالاسم العربي أو الإنجليزي. القائمة تضم {toArabicNumerals(RECITERS_LIST.length)} خياراً، وتظهر جودة التسجيل ونمط التلاوة.
+            </p>
+          </div>
+
+          <input
+            id="reciter-search"
+            type="search"
+            value={reciterSearch}
+            onChange={(event) => setReciterSearch(event.target.value)}
+            placeholder="اكتب اسم القارئ للبحث..."
+            aria-label="البحث عن اسم قارئ"
+            className="w-full px-4 py-3 text-sm rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+
           <select
-            value={settings.reciterId}
-            onChange={(e) => updateSettings({ reciterId: e.target.value })}
-            className="w-full px-4 py-2.5 text-sm rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            value={filteredReciters.some((reciter) => reciter.id === selectedReciter.id)
+              ? selectedReciter.id
+              : ''}
+            onChange={(event) => {
+              updateSettings({ reciterId: event.target.value });
+              setReciter(event.target.value);
+            }}
+            aria-label="اختيار القارئ من نتائج البحث"
+            className="w-full px-4 py-3 text-sm rounded-xl bg-white dark:bg-stone-950 border border-emerald-300 dark:border-emerald-800 text-stone-900 dark:text-stone-100 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
           >
-            {RECITERS_LIST.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name} ({r.englishName})
+            <option value="" disabled>
+              اختر قارئاً من نتائج البحث
+            </option>
+            {filteredReciters.map((reciter) => (
+              <option key={reciter.id} value={reciter.id}>
+                {reciter.name} — {reciter.bitrate}{reciter.style ? ` — ${reciter.style}` : ''}
               </option>
             ))}
           </select>
+
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900 px-4 py-3">
+            <div className="min-w-0">
+              <span className="block text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">
+                القارئ المحدد حالياً
+              </span>
+              <span className="block text-sm font-bold text-emerald-900 dark:text-emerald-200 truncate">
+                {selectedReciter.name}
+              </span>
+              <span className="block text-[11px] text-emerald-700/80 dark:text-emerald-400/80" dir="ltr">
+                {selectedReciter.englishName} · {selectedReciter.bitrate}
+              </span>
+            </div>
+            <span className="shrink-0 rounded-lg bg-white/80 dark:bg-stone-900 px-2.5 py-1.5 text-[11px] text-emerald-800 dark:text-emerald-300 font-bold">
+              {selectedReciter.style || 'مرتل'}
+            </span>
+          </div>
+
+          {filteredReciters.length === 0 && (
+            <p className="text-xs text-amber-700 dark:text-amber-400">
+              لا يوجد قارئ بهذا الاسم. جرّب كتابة جزء من الاسم.
+            </p>
+          )}
+
+          <p className="text-[11px] text-stone-400 leading-relaxed">
+            سيتم حفظ اختيارك تلقائياً، وسيُستخدم في التلاوة التالية. عند تغيير القارئ أثناء التشغيل، يعاد تشغيل الآية الحالية بصوت القارئ الجديد.
+          </p>
+          <p className="text-[11px] text-stone-400 leading-relaxed">
+            مصدر التسجيلات: EveryAyah. يتم بث الصوت من المصدر مباشرة، لذلك يحتاج التشغيل إلى اتصال بالإنترنت، وتختلف جودة التسجيل بحسب القارئ والإصدار المختار.
+          </p>
         </div>
       </div>
 
@@ -175,26 +307,50 @@ export const SettingsPage: React.FC = () => {
           <span>التذكيرات اليومية</span>
         </h2>
 
-        <div className="flex items-center justify-between py-2 border-b border-stone-100 dark:border-stone-800">
+        <div className="flex items-center justify-between gap-3 py-2 border-b border-stone-100 dark:border-stone-800">
           <div>
             <div className="text-sm font-semibold text-stone-900 dark:text-stone-100">
-              تذكيرات أذكار الصباح والمساء والورد
+              تذكير الورد والأذكار
             </div>
             <div className="text-xs text-stone-500">
-              حالة إذن الإشعارات: {notificationPermission === 'granted' ? 'مفعلة' : 'تحتاج إذن المتصفح'}
+              {notificationPermission === 'granted'
+                ? 'إذن الإشعارات ممنوح'
+                : notificationPermission === 'unsupported'
+                  ? 'هذا المتصفح لا يدعم إشعارات الويب'
+                  : 'يحتاج إلى إذن من المتصفح'}
             </div>
           </div>
           <button
-            onClick={requestNotificationPermission}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors ${
-              notificationPermission === 'granted'
+            onClick={settings.dailyReminderEnabled
+              ? () => updateSettings({ dailyReminderEnabled: false })
+              : requestNotificationPermission}
+            disabled={notificationPermission === 'unsupported'}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors disabled:opacity-50 ${
+              settings.dailyReminderEnabled
                 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
                 : 'bg-emerald-600 hover:bg-emerald-700 text-white'
             }`}
           >
-            {notificationPermission === 'granted' ? 'مفعلة ✓' : 'طلب الإذن والتفعيل'}
+            {settings.dailyReminderEnabled ? 'إيقاف التذكير' : 'تفعيل التذكير'}
           </button>
         </div>
+
+        <div className="flex items-center justify-between gap-3 py-2">
+          <label htmlFor="daily-reminder-time" className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+            وقت التذكير اليومي
+          </label>
+          <input
+            id="daily-reminder-time"
+            type="time"
+            value={settings.reminderTime}
+            onChange={(event) => updateSettings({ reminderTime: event.target.value })}
+            className="px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-950 text-sm"
+          />
+        </div>
+
+        <p className="text-[11px] leading-relaxed text-stone-400">
+          يعمل التذكير عندما يكون التطبيق مفتوحاً، أو عند فتحه بعد الموعد. إرسال إشعار أثناء إغلاق التطبيق بالكامل يحتاج إلى خدمة Web Push وخادم مجدول، وهي غير مهيأة حالياً.
+        </p>
       </div>
 
       {/* Section 4: Data & Storage */}

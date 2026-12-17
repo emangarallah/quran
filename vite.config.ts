@@ -58,6 +58,34 @@ export default defineConfig(() => {
                 },
               },
             },
+            {
+              urlPattern: /^https:\/\/files\.quran\.app\/hafs\/madani\/width_1260\/page\d+\.png$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'mushaf-scan-pages',
+                expiration: {
+                  maxEntries: 604,
+                  maxAgeSeconds: 60 * 60 * 24 * 180,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/everyayah\.com\/data\/.*\.mp3$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'recent-quran-audio',
+                expiration: {
+                  maxEntries: 40,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
           ],
         },
         devOptions: {

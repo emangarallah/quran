@@ -114,6 +114,15 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
               <RefreshCw className="w-8 h-8 animate-spin text-emerald-600" />
               <p className="text-sm font-medium">جاري تحميل صفحة المصحف الشريف...</p>
             </div>
+          ) : !pageData ? (
+            <div className="flex flex-col items-center justify-center py-24 px-4 text-center text-stone-500 dark:text-stone-400 gap-3">
+              <p className="font-bold text-base text-stone-700 dark:text-stone-200">
+                تعذر تحميل صفحة المصحف
+              </p>
+              <p className="text-sm leading-relaxed max-w-md">
+                تحقق من اتصال الإنترنت، أو نزّل صفحات المصحف من الإعدادات قبل استخدام التطبيق دون اتصال.
+              </p>
+            </div>
           ) : viewMode === 'scan' ? (
             /* Mode 2: Official King Fahd Scan Page */
             <div className="flex items-center justify-center overflow-hidden py-2">

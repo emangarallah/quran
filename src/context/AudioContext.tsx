@@ -201,11 +201,11 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const setReciter = (reciterId: string) => {
+    // Persist the selected reciter and immediately start the current ayah
+    // with that voice, even when playback was previously stopped.
     setCurrentReciter(reciterId);
     localStorage.setItem('app_reciter', reciterId);
-    if (isPlaying) {
-      playAyah(currentSurah, currentAyah, reciterId);
-    }
+    playAyah(currentSurah, currentAyah, reciterId);
   };
 
   const setSpeed = (speed: number) => {

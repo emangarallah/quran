@@ -48,6 +48,16 @@ const DEFAULT_SETTINGS: UserSettings = {
   tasbeehVibration: true,
 };
 
+const readStoredJson = <T,>(key: string, fallback: T): T => {
+  try {
+    if (typeof window === 'undefined') return fallback;
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -59,52 +69,49 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
 
   // Settings state
-  const [settings, setSettings] = useState<UserSettings>(() => {
-    const saved = localStorage.getItem('app_settings');
-    return saved ? { ...DEFAULT_SETTINGS, ...JSON.parse(saved) } : DEFAULT_SETTINGS;
-  });
+  const [settings, setSettings] = useState<UserSettings>(() => ({
+    ...DEFAULT_SETTINGS,
+    ...readStoredJson<Partial<UserSettings>>('app_settings', {}),
+  }));
 
   // Last read state
-  const [lastRead, setLastReadState] = useState<LastReadInfo>(() => {
-    const saved = localStorage.getItem('app_last_read');
-    return saved
-      ? JSON.parse(saved)
-      : { page: 1, surahId: 1, surahName: 'الفاتحة', ayahNumber: 1, timestamp: Date.now() };
-  });
+  const [lastRead, setLastReadState] = useState<LastReadInfo>(() =>
+    readStoredJson<LastReadInfo>('app_last_read', {
+      page: 1,
+      surahId: 1,
+      surahName: 'الفاتحة',
+      ayahNumber: 1,
+      timestamp: Date.now(),
+    }),
+  );
 
   // Bookmarks
-  const [ayahBookmarks, setAyahBookmarks] = useState<AyahBookmark[]>(() => {
-    const saved = localStorage.getItem('app_ayah_bookmarks');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [ayahBookmarks, setAyahBookmarks] = useState<AyahBookmark[]>(() =>
+    readStoredJson<AyahBookmark[]>('app_ayah_bookmarks', []),
+  );
 
-  const [pageBookmarks, setPageBookmarks] = useState<PageBookmark[]>(() => {
-    const saved = localStorage.getItem('app_page_bookmarks');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [pageBookmarks, setPageBookmarks] = useState<PageBookmark[]>(() =>
+    readStoredJson<PageBookmark[]>('app_page_bookmarks', []),
+  );
 
   // Khatma
-  const [khatma, setKhatma] = useState<KhatmaPlan | null>(() => {
-    const saved = localStorage.getItem('app_khatma');
-    return saved ? JSON.parse(saved) : null;
-  });
+  const [khatma, setKhatma] = useState<KhatmaPlan | null>(() =>
+    readStoredJson<KhatmaPlan | null>('app_khatma', null),
+  );
 
   // Adhkar progress
-  const [adhkarProgress, setAdhkarProgress] = useState<Record<string, number>>(() => {
-    const saved = localStorage.getItem('app_adhkar_progress');
-    return saved ? JSON.parse(saved) : {};
-  });
+  const [adhkarProgress, setAdhkarProgress] = useState<Record<string, number>>(() =>
+    readStoredJson<Record<string, number>>('app_adhkar_progress', {}),
+  );
 
   // Favorites
-  const [favoriteAdhkar, setFavoriteAdhkar] = useState<string[]>(() => {
-    const saved = localStorage.getItem('app_favorite_adhkar');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [favoriteAdhkar, setFavoriteAdhkar] = useState<string[]>(() =>
+    readStoredJson<string[]>('app_favorite_adhkar', []),
+  );
 
-  const [favoriteDuas, setFavoriteDuas] = useState<string[]>(() => {
-    const saved = localStorage.getItem('app_favorite_duas');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [favoriteDuas, setFavoriteDuas] = useState<string[]>(() =>
+    readStoredJson<string[]>('app_favorite_duas', []),
+  );
 
   // Apply theme class to document
   useEffect(() => {
@@ -232,24 +239,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       targetDays,
       startDate: new Date().toISOString(),
       currentPage: 1,
-      readPages: [1],
+      readPages: [],
       isCompleted: false,
     };
     setKhatma(newKhatma);
   };
 
   const markPageAsReadInKhatma = (pageNumber: number) => {
-    if (!khatma) return;
+    if (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > 604 || !khatma) return;
+
     setKhatma((prev) => {
       if (!prev) return null;
+
       const readPages = Array.from(new Set([...prev.readPages, pageNumber])).sort((a, b) => a - b);
-      const isCompleted = readPages.length >= 604;
+      const isCompleted = readPages.length === 604;
+      const nextUnreadPage = Array.from({ length: 604 }, (_, index) => index + 1)
+        .find((page) => !readPages.includes(page));
+
       return {
         ...prev,
-        currentPage: Math.max(prev.currentPage, pageNumber),
+        currentPage: nextUnreadPage ?? 604,
         readPages,
         isCompleted,
-        completedAt: isCompleted ? new Date().toISOString() : undefined,
+        completedAt: isCompleted ? prev.completedAt ?? new Date().toISOString() : undefined,
       };
     });
   };
