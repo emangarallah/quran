@@ -52,20 +52,20 @@ export const DailyReminderScheduler: FC = () => {
         window.localStorage.setItem(SENT_REMINDER_KEY, dateKey);
 
         const options: NotificationOptions = {
-          body: 'حان وقت وردك اليومي وأذكارك. افتح نور الهدى وتابع قراءتك.',
+          body: 'حان وقت وردك اليومي وأذكارك. افتح نور الإيمان وتابع قراءتك.',
           icon: '/icon.svg',
-          tag: 'noor-alhuda-daily-reminder',
+          tag: 'noor-aliman-daily-reminder',
         };
 
         if ('serviceWorker' in navigator) {
           const registration = await navigator.serviceWorker.getRegistration();
           if (registration) {
-            await registration.showNotification('تذكير من نور الهدى', options);
+            await registration.showNotification('تذكير من نور الإيمان', options);
             return;
           }
         }
 
-        new Notification('تذكير من نور الهدى', options);
+        new Notification('تذكير من نور الإيمان', options);
       } catch (error) {
         console.warn('Could not show daily reminder:', error);
       }
