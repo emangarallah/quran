@@ -58,3 +58,39 @@ export function getScanPageImageUrl(pageNumber: number): string {
   const padded = String(pageNumber).padStart(3, '0');
   return `https://files.quran.app/hafs/madani/width_1260/page${padded}.png`;
 }
+
+
+/**
+ * Downloads and stores all 604 Quran text pages in IndexedDB.
+ * The callback can be used to render progress in the settings screen.
+ * A small concurrency limit avoids overwhelming the public Quran API.
+ */
+export async function downloadAllQuranPages(
+  onProgress?: (completed: number, total: number) => void,
+): Promise<number[]> {
+  const total = 604;
+  const failures: number[] = [];
+  let nextPage = 1;
+  let completed = 0;
+
+  const worker = async (): Promise<void> => {
+    while (true) {
+      const pageNumber = nextPage;
+      nextPage += 1;
+      if (pageNumber > total) return;
+
+      try {
+        const page = await fetchQuranPage(pageNumber);
+        if (!page || page.ayahs.length === 0) failures.push(pageNumber);
+      } catch {
+        failures.push(pageNumber);
+      } finally {
+        completed += 1;
+        onProgress?.(completed, total);
+      }
+    }
+  };
+
+  await Promise.all(Array.from({ length: 3 }, () => worker()));
+  return failures.sort((a, b) => a - b);
+}
