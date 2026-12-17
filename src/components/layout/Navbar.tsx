@@ -28,7 +28,7 @@ export const Navbar: React.FC = () => {
           <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white shadow-xs group-hover:scale-105 transition-transform">
             <BookOpen className="w-4 h-4" />
           </div>
-          <span>نور الهدى</span>
+          <span>نور الإيمان</span>
         </NavLink>
 
         {/* Zone 2: Navigation Links (Desktop) */}
