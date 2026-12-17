@@ -59,7 +59,7 @@ for (const reciter of RECITERS_LIST) {
   assert.ok(reciter.name.trim().length > 0, `Reciter ${reciter.id} needs an Arabic display name.`);
   assert.ok(reciter.englishName.trim().length > 0, `Reciter ${reciter.id} needs an English name.`);
   assert.ok(reciter.subfolder.trim().length > 0, `Reciter ${reciter.id} needs an audio folder.`);
-  assert.ok(/^\\d+kbps$/.test(reciter.bitrate), `Reciter ${reciter.id} has invalid bitrate metadata.`);
+  assert.ok(/^\d+kbps$/.test(reciter.bitrate), `Reciter ${reciter.id} has invalid bitrate metadata.`);
 
   const sampleAyahUrl = getAyahAudioUrl(reciter.id, 1, 1);
   assert.equal(
