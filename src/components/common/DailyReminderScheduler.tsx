@@ -55,7 +55,6 @@ export const DailyReminderScheduler: FC = () => {
           body: 'حان وقت وردك اليومي وأذكارك. افتح نور الهدى وتابع قراءتك.',
           icon: '/icon.svg',
           tag: 'noor-alhuda-daily-reminder',
-          renotify: false,
         };
 
         if ('serviceWorker' in navigator) {
