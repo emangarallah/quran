@@ -25,7 +25,7 @@ export const Navbar: React.FC = () => {
           to="/"
           className="flex items-center gap-2.5 text-lg sm:text-xl font-bold font-calligraphy text-emerald-800 dark:text-emerald-400 whitespace-nowrap shrink-0 group"
         >
-          <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white shadow-xs group-hover:scale-105 transition-transform">
+          <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white shadow-xs brand-mark">
             <BookOpen className="w-4 h-4" />
           </div>
           <span>نور الإيمان</span>
@@ -38,7 +38,7 @@ export const Navbar: React.FC = () => {
               key={link.to}
               to={link.to}
               className={({ isActive }) =>
-                `transition-colors whitespace-nowrap shrink-0 hover:text-emerald-700 dark:hover:text-emerald-400 ${
+                `transition-colors whitespace-nowrap shrink-0 nav-link-animated hover:text-emerald-700 dark:hover:text-emerald-400 ${
                   isActive
                     ? 'text-emerald-700 dark:text-emerald-400 font-bold border-b-2 border-emerald-600 pb-1'
                     : ''
