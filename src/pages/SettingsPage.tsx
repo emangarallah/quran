@@ -59,6 +59,7 @@ export const SettingsPage: React.FC = () => {
       setDownloadFailures(failures);
     } catch (error) {
       console.error('Offline Quran download failed:', error);
+      setDownloadProgress(604);
       setDownloadFailures(Array.from({ length: 604 }, (_, index) => index + 1));
     } finally {
       setIsDownloading(false);
