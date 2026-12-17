@@ -38,7 +38,7 @@ export const QuranPage: React.FC = () => {
     khatma,
   } = useApp();
 
-  const { isPlaying, currentSurah, currentAyah } = useAudio();
+  const { isPlaying, currentSurah, currentAyah, playAyah } = useAudio();
 
   // Active page number
   const parsedPage = paramPage ? parseInt(paramPage, 10) : lastRead.page || 1;
@@ -309,7 +309,18 @@ export const QuranPage: React.FC = () => {
       <SurahIndexModal
         isOpen={showIndexModal}
         onClose={() => setShowIndexModal(false)}
-        onSelectPage={(pageNum) => navigate(`/page/${pageNum}`)}
+        onSelectPage={(pageNum) => {
+          const targetSurah = getSurahByPage(pageNum);
+
+          // If recitation is active, switch immediately to the selected surah
+          // from its first ayah, keeping the currently selected reciter.
+          if (isPlaying && targetSurah.number !== currentSurah) {
+            playAyah(targetSurah.number, 1);
+          }
+
+          setShowIndexModal(false);
+          navigate(`/page/${pageNum}`);
+        }}
       />
 
       {/* Direct Page Jump Modal */}
