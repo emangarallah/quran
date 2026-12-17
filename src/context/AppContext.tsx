@@ -232,24 +232,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       targetDays,
       startDate: new Date().toISOString(),
       currentPage: 1,
-      readPages: [1],
+      readPages: [],
       isCompleted: false,
     };
     setKhatma(newKhatma);
   };
 
   const markPageAsReadInKhatma = (pageNumber: number) => {
-    if (!khatma) return;
+    if (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > 604 || !khatma) return;
+
     setKhatma((prev) => {
       if (!prev) return null;
+
       const readPages = Array.from(new Set([...prev.readPages, pageNumber])).sort((a, b) => a - b);
-      const isCompleted = readPages.length >= 604;
+      const isCompleted = readPages.length === 604;
+      const nextUnreadPage = Array.from({ length: 604 }, (_, index) => index + 1)
+        .find((page) => !readPages.includes(page));
+
       return {
         ...prev,
-        currentPage: Math.max(prev.currentPage, pageNumber),
+        currentPage: nextUnreadPage ?? 604,
         readPages,
         isCompleted,
-        completedAt: isCompleted ? new Date().toISOString() : undefined,
+        completedAt: isCompleted ? prev.completedAt ?? new Date().toISOString() : undefined,
       };
     });
   };
