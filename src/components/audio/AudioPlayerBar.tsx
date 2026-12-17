@@ -82,7 +82,7 @@ export const AudioPlayerBar: React.FC = () => {
   );
 
   return (
-    <div className="fixed bottom-16 sm:bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-t border-stone-200 dark:border-stone-800 shadow-2xl transition-all duration-200">
+    <div className="fixed bottom-16 sm:bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-t border-stone-200 dark:border-stone-800 shadow-2xl transition-all duration-200 player-enter">
       {/* Mini Scrubber on top edge */}
       <div className="relative w-full h-1 bg-stone-200 dark:bg-stone-800 cursor-pointer group">
         <div
@@ -150,7 +150,7 @@ export const AudioPlayerBar: React.FC = () => {
             <button
               onClick={togglePlayPause}
               disabled={isLoading}
-              className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white flex items-center justify-center shadow-md transition-all disabled:opacity-50"
+              className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white flex items-center justify-center shadow-md transition-all disabled:opacity-50 tap-pop ${isPlaying ? 'playing-pulse' : ''}"
               title={isPlaying ? 'إيقاف مؤقت' : 'استكمال التشغيل'}
               aria-label={isPlaying ? 'إيقاف مؤقت' : 'استكمال التشغيل'}
             >
