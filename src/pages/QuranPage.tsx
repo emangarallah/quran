@@ -6,6 +6,7 @@ import {
   List,
   Search,
   Bookmark,
+  CheckCircle2,
   Sliders,
   Sparkles,
   Layers,
@@ -34,6 +35,7 @@ export const QuranPage: React.FC = () => {
     settings,
     updateSettings,
     markPageAsReadInKhatma,
+    khatma,
   } = useApp();
 
   const { isPlaying, currentSurah, currentAyah } = useAudio();
@@ -66,7 +68,6 @@ export const QuranPage: React.FC = () => {
           // Update last read & khatma
           const surahMeta = getSurahByPage(currentPage);
           setLastRead(currentPage, surahMeta.number, surahMeta.name, 1);
-          markPageAsReadInKhatma(currentPage);
         }
       })
       .catch(() => {
@@ -128,6 +129,7 @@ export const QuranPage: React.FC = () => {
 
   const surahMeta = getSurahByPage(currentPage);
   const isBookmarked = isPageBookmarked(currentPage);
+  const isCurrentPageRead = Boolean(khatma?.readPages.includes(currentPage));
 
   return (
     <div ref={containerRef} className="min-h-screen flex flex-col pb-28 sm:pb-24">
@@ -202,9 +204,25 @@ export const QuranPage: React.FC = () => {
                 : 'text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800'
             }`}
             title="حفظ فاصل في هذه الصفحة"
+            aria-label="حفظ الصفحة"
           >
             <Bookmark className="w-4 h-4" fill={isBookmarked ? 'currentColor' : 'none'} />
           </button>
+          {khatma && (
+            <button
+              onClick={() => markPageAsReadInKhatma(currentPage)}
+              disabled={isCurrentPageRead}
+              className={`p-2 rounded-xl transition-colors ${
+                isCurrentPageRead
+                  ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
+                  : 'text-stone-500 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
+              }`}
+              title={isCurrentPageRead ? 'تم تسجيل قراءة هذه الصفحة' : 'تسجيل الصفحة كمقروءة في الختمة'}
+              aria-label="تسجيل الصفحة كمقروءة"
+            >
+              <CheckCircle2 className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </header>
 
