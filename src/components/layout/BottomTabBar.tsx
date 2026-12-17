@@ -50,13 +50,13 @@ export const BottomTabBar: React.FC = () => {
               <NavLink
                 key={tab.to}
                 to={tab.to}
-                className={`flex flex-col items-center justify-center h-full transition-colors ${
+                className={`group flex flex-col items-center justify-center h-full transition-colors ${
                   isActive
                     ? 'text-emerald-700 dark:text-emerald-400 font-bold'
                     : 'text-stone-500 dark:text-stone-400 hover:text-stone-800'
                 }`}
               >
-                <Icon className="w-5 h-5 mb-0.5" />
+                <Icon className={`w-5 h-5 mb-0.5 transition-transform duration-200 ${isActive ? 'scale-110' : 'group-hover:-translate-y-0.5'}`} />
                 <span className="text-[10px] tracking-tight">{tab.label}</span>
               </NavLink>
             );
@@ -111,7 +111,7 @@ export const BottomTabBar: React.FC = () => {
                     }}
                     className="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200/60 dark:border-stone-700/50 text-right hover:border-emerald-500/50 transition-all flex flex-col justify-between space-y-2"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3">
                       <Icon className="w-4 h-4" />
                     </div>
                     <div>
