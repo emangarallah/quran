@@ -248,14 +248,19 @@ export const SettingsPage: React.FC = () => {
           />
 
           <select
-            value={selectedReciter.id}
+            value={filteredReciters.some((reciter) => reciter.id === selectedReciter.id)
+              ? selectedReciter.id
+              : ''}
             onChange={(event) => {
               updateSettings({ reciterId: event.target.value });
               setReciter(event.target.value);
             }}
-            aria-label="اختيار القارئ"
+            aria-label="اختيار القارئ من نتائج البحث"
             className="w-full px-4 py-3 text-sm rounded-xl bg-white dark:bg-stone-950 border border-emerald-300 dark:border-emerald-800 text-stone-900 dark:text-stone-100 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
           >
+            <option value="" disabled>
+              اختر قارئاً من نتائج البحث
+            </option>
             {filteredReciters.map((reciter) => (
               <option key={reciter.id} value={reciter.id}>
                 {reciter.name} — {reciter.bitrate}{reciter.style ? ` — ${reciter.style}` : ''}
@@ -288,6 +293,9 @@ export const SettingsPage: React.FC = () => {
 
           <p className="text-[11px] text-stone-400 leading-relaxed">
             سيتم حفظ اختيارك تلقائياً، وسيُستخدم في التلاوة التالية. عند تغيير القارئ أثناء التشغيل، يعاد تشغيل الآية الحالية بصوت القارئ الجديد.
+          </p>
+          <p className="text-[11px] text-stone-400 leading-relaxed">
+            مصدر التسجيلات: EveryAyah. يتم بث الصوت من المصدر مباشرة، لذلك يحتاج التشغيل إلى اتصال بالإنترنت، وتختلف جودة التسجيل بحسب القارئ والإصدار المختار.
           </p>
         </div>
       </div>
