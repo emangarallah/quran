@@ -11,6 +11,7 @@ import { Navbar } from './components/layout/Navbar';
 import { BottomTabBar } from './components/layout/BottomTabBar';
 import { AudioPlayerBar } from './components/audio/AudioPlayerBar';
 import { OfflineIndicator } from './components/common/OfflineIndicator';
+import { DailyReminderScheduler } from './components/common/DailyReminderScheduler';
 
 import { HomePage } from './pages/HomePage';
 import { QuranPage } from './pages/QuranPage';
@@ -29,6 +30,7 @@ export default function App() {
         <BrowserRouter>
           <div className="min-h-screen flex flex-col bg-stone-50 dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-sans antialiased selection:bg-emerald-600 selection:text-white transition-colors duration-200">
             {/* Offline Connectivity Notification */}
+            <DailyReminderScheduler />
             <OfflineIndicator />
 
             {/* Desktop Navbar */}
