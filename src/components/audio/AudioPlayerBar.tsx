@@ -45,6 +45,7 @@ export const AudioPlayerBar: React.FC = () => {
 
   const [isExpanded, setIsExpanded] = useState(false);
   const [showReciterList, setShowReciterList] = useState(false);
+  const [reciterSearch, setReciterSearch] = useState('');
   const [showSpeedList, setShowSpeedList] = useState(false);
 
   // If no audio has been initiated yet, don't show the bar
@@ -73,6 +74,12 @@ export const AudioPlayerBar: React.FC = () => {
   };
 
   const speeds = [0.75, 1, 1.25, 1.5];
+  const normalizedReciterSearch = reciterSearch.trim().toLocaleLowerCase();
+  const filteredReciters = RECITERS_LIST.filter((reciter) =>
+    `${reciter.name} ${reciter.englishName} ${reciter.bitrate} ${reciter.style || ''}`
+      .toLocaleLowerCase()
+      .includes(normalizedReciterSearch),
+  );
 
   return (
     <div className="fixed bottom-16 sm:bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-t border-stone-200 dark:border-stone-800 shadow-2xl transition-all duration-200">
@@ -120,6 +127,9 @@ export const AudioPlayerBar: React.FC = () => {
               <div className="text-xs text-stone-500 dark:text-stone-400 truncate flex items-center gap-1.5 mt-0.5">
                 <User className="w-3 h-3 text-stone-400 shrink-0" />
                 <span className="truncate">{reciterMeta.name}</span>
+                <span className="shrink-0 text-[10px] text-stone-400">
+                  {reciterMeta.bitrate}
+                </span>
               </div>
             </div>
           </div>
@@ -246,33 +256,60 @@ export const AudioPlayerBar: React.FC = () => {
             <div className="relative">
               <button
                 onClick={() => setShowReciterList(!showReciterList)}
-                className="p-2 rounded-lg text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
-                title="تغيير القارئ"
+                className="px-2.5 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-300 bg-emerald-50/70 dark:bg-emerald-950/30 hover:bg-emerald-100 dark:hover:bg-emerald-950/60 transition-colors text-xs font-bold flex items-center gap-1.5"
+                title="اختيار اسم القارئ"
+                aria-label="اختيار اسم القارئ"
+                aria-expanded={showReciterList}
               >
                 <User className="w-4 h-4" />
+                <span>القارئ</span>
+                <ChevronUp className={`w-3 h-3 transition-transform ${showReciterList ? 'rotate-180' : ''}`} />
               </button>
 
               {showReciterList && (
-                <div className="absolute bottom-full left-0 mb-2 w-56 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl shadow-xl p-1.5 z-50 text-xs max-h-60 overflow-y-auto">
-                  <div className="px-2 py-1 text-[11px] font-bold text-stone-400 border-b border-stone-100 dark:border-stone-800 mb-1">
-                    اختر القارئ
+                <div className="absolute bottom-full left-0 mb-2 w-72 max-w-[calc(100vw-2rem)] bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl shadow-2xl p-2 z-50 text-xs">
+                  <div className="px-2 py-2 border-b border-stone-100 dark:border-stone-800 mb-2">
+                    <div className="font-bold text-sm text-stone-900 dark:text-stone-100">
+                      اختر اسم القارئ
+                    </div>
+                    <p className="text-[11px] text-stone-500 mt-1">
+                      القارئ الحالي: {reciterMeta.name}
+                    </p>
                   </div>
-                  {RECITERS_LIST.map((r) => (
-                    <button
-                      key={r.id}
-                      onClick={() => {
-                        setReciter(r.id);
-                        setShowReciterList(false);
-                      }}
-                      className={`w-full py-2 px-2.5 rounded-lg text-right font-medium transition-colors truncate block ${
-                        currentReciter === r.id
-                          ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 font-bold'
-                          : 'text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800'
-                      }`}
-                    >
-                      {r.name}
-                    </button>
-                  ))}
+                  <input
+                    type="search"
+                    value={reciterSearch}
+                    onChange={(event) => setReciterSearch(event.target.value)}
+                    placeholder="ابحث باسم القارئ أو الجودة..."
+                    aria-label="البحث عن قارئ"
+                    className="w-full px-3 py-2.5 mb-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                  <div className="max-h-72 overflow-y-auto space-y-1">
+                    {filteredReciters.length === 0 ? (
+                      <p className="py-5 text-center text-stone-500">لا توجد نتائج مطابقة.</p>
+                    ) : (
+                      filteredReciters.map((r) => (
+                        <button
+                          key={r.id}
+                          onClick={() => {
+                            setReciter(r.id);
+                            setShowReciterList(false);
+                            setReciterSearch('');
+                          }}
+                          className={`w-full py-2.5 px-3 rounded-xl text-right transition-colors ${
+                            currentReciter === r.id
+                              ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 font-bold'
+                              : 'text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800'
+                          }`}
+                        >
+                          <span className="block font-semibold">{r.name}</span>
+                          <span className="block mt-0.5 text-[10px] opacity-70" dir="ltr">
+                            {r.englishName} · {r.bitrate}{r.style ? ` · ${r.style}` : ''}
+                          </span>
+                        </button>
+                      ))
+                    )}
+                  </div>
                 </div>
               )}
             </div>
