@@ -150,7 +150,7 @@ export const AudioPlayerBar: React.FC = () => {
             <button
               onClick={togglePlayPause}
               disabled={isLoading}
-              className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white flex items-center justify-center shadow-md transition-all disabled:opacity-50 tap-pop ${isPlaying ? 'playing-pulse' : ''}"
+              className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white flex items-center justify-center shadow-md transition-all disabled:opacity-50 tap-pop ${isPlaying ? 'playing-pulse' : ''}`}
               title={isPlaying ? 'إيقاف مؤقت' : 'استكمال التشغيل'}
               aria-label={isPlaying ? 'إيقاف مؤقت' : 'استكمال التشغيل'}
             >
