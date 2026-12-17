@@ -4,7 +4,8 @@
  */
 
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { AppProvider } from './context/AppContext';
 import { AudioProvider } from './context/AudioContext';
 import { Navbar } from './components/layout/Navbar';
@@ -23,6 +24,38 @@ import { BookmarksPage } from './pages/BookmarksPage';
 import { SearchPage } from './pages/SearchPage';
 import { SettingsPage } from './pages/SettingsPage';
 
+const AnimatedRoutes: React.FC = () => {
+  const location = useLocation();
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.main
+        key={location.pathname}
+        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+        transition={{ duration: reduceMotion ? 0 : 0.22, ease: 'easeOut' }}
+        className="flex-1"
+      >
+        <Routes location={location}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/page/:pageNumber" element={<QuranPage />} />
+          <Route path="/page" element={<QuranPage />} />
+          <Route path="/adhkar" element={<AdhkarPage />} />
+          <Route path="/tasbeeh" element={<TasbeehPage />} />
+          <Route path="/duas" element={<DuasPage />} />
+          <Route path="/khatma" element={<KhatmaPage />} />
+          <Route path="/bookmarks" element={<BookmarksPage />} />
+          <Route path="/search" element={<SearchPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </motion.main>
+    </AnimatePresence>
+  );
+};
+
 export default function App() {
   return (
     <AppProvider>
@@ -36,22 +69,8 @@ export default function App() {
             {/* Desktop Navbar */}
             <Navbar />
 
-            {/* Main Application Routes */}
-            <div className="flex-1">
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/page/:pageNumber" element={<QuranPage />} />
-                <Route path="/page" element={<QuranPage />} />
-                <Route path="/adhkar" element={<AdhkarPage />} />
-                <Route path="/tasbeeh" element={<TasbeehPage />} />
-                <Route path="/duas" element={<DuasPage />} />
-                <Route path="/khatma" element={<KhatmaPage />} />
-                <Route path="/bookmarks" element={<BookmarksPage />} />
-                <Route path="/search" element={<SearchPage />} />
-                <Route path="/settings" element={<SettingsPage />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </div>
+            {/* Animated page transitions */}
+            <AnimatedRoutes />
 
             {/* Global Sticky Recitation Audio Player */}
             <AudioPlayerBar />
