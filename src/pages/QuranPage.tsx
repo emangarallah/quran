@@ -13,6 +13,9 @@ import {
   ArrowRight,
   Plus,
   Minus,
+  User,
+  ChevronDown,
+  X,
 } from 'lucide-react';
 import { fetchQuranPage, preloadAdjacentPages } from '../services/quranService';
 import { QuranPageData, AyahData } from '../types';
@@ -23,6 +26,7 @@ import { PageJumpModal } from '../components/quran/PageJumpModal';
 import { useApp } from '../context/AppContext';
 import { useAudio } from '../context/AudioContext';
 import { getSurahByPage, getJuzByPage, toArabicNumerals } from '../data/quranMeta';
+import { RECITERS_LIST } from '../data/reciters';
 
 export const QuranPage: React.FC = () => {
   const { pageNumber: paramPage } = useParams<{ pageNumber?: string }>();
@@ -38,7 +42,7 @@ export const QuranPage: React.FC = () => {
     khatma,
   } = useApp();
 
-  const { isPlaying, currentSurah, currentAyah, playAyah } = useAudio();
+  const { isPlaying, currentSurah, currentAyah, currentReciter, playAyah, setReciter } = useAudio();
 
   // Active page number
   const parsedPage = paramPage ? parseInt(paramPage, 10) : lastRead.page || 1;
@@ -49,6 +53,8 @@ export const QuranPage: React.FC = () => {
   const [selectedAyah, setSelectedAyah] = useState<AyahData | null>(null);
   const [showIndexModal, setShowIndexModal] = useState<boolean>(false);
   const [showJumpModal, setShowJumpModal] = useState<boolean>(false);
+  const [showReciterPicker, setShowReciterPicker] = useState<boolean>(false);
+  const [reciterSearch, setReciterSearch] = useState<string>('');
 
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -129,6 +135,13 @@ export const QuranPage: React.FC = () => {
   };
 
   const surahMeta = getSurahByPage(currentPage);
+  const selectedReciter = RECITERS_LIST.find((reciter) => reciter.id === currentReciter) || RECITERS_LIST[0];
+  const normalizedReciterSearch = reciterSearch.trim().toLocaleLowerCase();
+  const filteredReciters = RECITERS_LIST.filter((reciter) =>
+    `${reciter.name} ${reciter.englishName} ${reciter.bitrate} ${reciter.style || ''}`
+      .toLocaleLowerCase()
+      .includes(normalizedReciterSearch),
+  );
   const isBookmarked = isPageBookmarked(currentPage);
   const isCurrentPageRead = Boolean(khatma?.readPages.includes(currentPage));
 
@@ -145,6 +158,78 @@ export const QuranPage: React.FC = () => {
             <List className="w-4 h-4 text-emerald-600" />
             <span className="font-calligraphy text-sm sm:text-base">سورة {surahMeta.name}</span>
           </button>
+
+          {/* Reciter picker: shares the same 47 profiles as the player and settings. */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowReciterPicker((visible) => !visible)}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/70 transition-colors text-xs font-bold"
+              aria-label={`اختيار القارئ: ${selectedReciter.name}`}
+              aria-expanded={showReciterPicker}
+            >
+              <User className="w-4 h-4 shrink-0" />
+              <span>القارئ</span>
+              <span className="hidden sm:inline max-w-28 truncate font-semibold">{selectedReciter.name}</span>
+              <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform ${showReciterPicker ? 'rotate-180' : ''}`} />
+            </button>
+
+            {showReciterPicker && (
+              <div className="absolute top-full right-0 mt-2 w-[min(20rem,calc(100vw-1.5rem))] max-h-[65vh] bg-white dark:bg-stone-900 border border-emerald-200 dark:border-emerald-900 rounded-2xl shadow-2xl p-3 z-[70] flex flex-col">
+                <div className="flex items-center justify-between gap-2 pb-2 border-b border-stone-100 dark:border-stone-800">
+                  <div className="min-w-0">
+                    <h3 className="font-extrabold text-sm text-stone-900 dark:text-stone-100">اختر القارئ</h3>
+                    <p className="text-[11px] text-stone-500 mt-0.5 truncate">المحدد: {selectedReciter.name} · {toArabicNumerals(RECITERS_LIST.length)} خيارًا</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowReciterPicker(false)}
+                    className="p-2 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500"
+                    aria-label="إغلاق قائمة القراء"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <input
+                  type="search"
+                  value={reciterSearch}
+                  onChange={(event) => setReciterSearch(event.target.value)}
+                  placeholder="ابحث باسم القارئ أو الجودة..."
+                  aria-label="البحث عن قارئ"
+                  className="w-full mt-3 px-3 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-stone-800 dark:text-stone-100 outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+
+                <div className="mt-2 min-h-0 overflow-y-auto space-y-1">
+                  {filteredReciters.length === 0 ? (
+                    <p className="py-5 text-center text-sm text-stone-500">لا توجد نتائج مطابقة.</p>
+                  ) : (
+                    filteredReciters.map((reciter) => (
+                      <button
+                        key={reciter.id}
+                        type="button"
+                        onClick={() => {
+                          setReciter(reciter.id);
+                          setShowReciterPicker(false);
+                          setReciterSearch('');
+                        }}
+                        className={`w-full min-h-11 py-2.5 px-3 rounded-xl text-right transition-colors ${
+                          currentReciter === reciter.id
+                            ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 font-extrabold ring-1 ring-emerald-500/40'
+                            : 'text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800'
+                        }`}
+                      >
+                        <span className="block text-sm font-semibold">{reciter.name}</span>
+                        <span className="block mt-0.5 text-[10px] opacity-70" dir="ltr">
+                          {reciter.englishName} · {reciter.bitrate}{reciter.style ? ` · ${reciter.style}` : ''}
+                        </span>
+                      </button>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
 
           <button
             onClick={() => setShowJumpModal(true)}
