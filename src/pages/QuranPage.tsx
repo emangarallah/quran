@@ -56,6 +56,7 @@ export const QuranPage: React.FC = () => {
   useEffect(() => {
     let isMounted = true;
     setIsLoading(true);
+    setPageData(null);
 
     fetchQuranPage(currentPage)
       .then((data) => {
